@@ -37,7 +37,13 @@ public class OMMEntities {
                     )));
 
     public static int getMeteorTrackingDistance(){
-        return OhMyMeteors.CONFIG.visualsSection.meteor_render_distance;
+        int dist;
+        try{
+            dist = OhMyMeteors.CONFIG.visualsSection.meteor_render_distance;
+        }catch (Exception e){
+            dist = 15;
+        }
+        return dist;
     }
 
     public static void register(IEventBus eventBus) {
