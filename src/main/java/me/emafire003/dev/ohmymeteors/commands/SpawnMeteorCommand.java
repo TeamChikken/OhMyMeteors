@@ -23,36 +23,6 @@ import java.util.Objects;
 
 public class SpawnMeteorCommand implements OMMCommand {
 
-    @Deprecated
-    private int spawnRandom(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        CommandSourceStack source = context.getSource();
-
-        try{
-
-            if(!source.isPlayer()){
-                source.sendSystemMessage(Component.literal("Must be executed by player"));
-                return 0;
-            }
-
-            MeteorProjectileEntity meteorProjectile = new MeteorProjectileEntity(OMMEntities.METEOR_PROJECTILE_ENTITY, source.getLevel());
-            meteorProjectile.setPosRaw(
-                    source.getPlayer().getX()+source.getPlayer().getRandom().nextIntBetweenInclusive(0, 50)*source.getPlayer().getRandom().nextIntBetweenInclusive(-1, 1),
-                    source.getPlayer().getEyeY()+source.getPlayer().getRandom().nextIntBetweenInclusive(0, 50)*source.getPlayer().getRandom().nextIntBetweenInclusive(-1, 1),
-                    source.getPlayer().getZ()+source.getPlayer().getRandom().nextIntBetweenInclusive(0, 50)*source.getPlayer().getRandom().nextIntBetweenInclusive(-1, 1)
-            );
-
-            source.sendSystemMessage(Component.literal("Spawning meteor at " + meteorProjectile.position()));
-            meteorProjectile.setSize(source.getPlayer().getRandom().nextIntBetweenInclusive(0, 20));
-            source.getLevel().addFreshEntity(meteorProjectile);
-
-            return 1;
-        }catch(Exception e){
-            e.printStackTrace();
-            source.sendSuccess( () -> Component.literal("Error: " + e),false);
-            return 0;
-        }
-    }
-
     private int spawnSize(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
 
@@ -233,7 +203,7 @@ public class SpawnMeteorCommand implements OMMCommand {
 
                 )
                 .then(
-                        Commands.argument("size", IntegerArgumentType.integer(0, 50))
+                        Commands.argument("size", IntegerArgumentType.integer(0, MeteorProjectileEntity.MAX_SIZE))
                                 .then(
                                         Commands.argument("speed", FloatArgumentType.floatArg(0, 10))
                                                 .executes(this::spawnSpeed)
