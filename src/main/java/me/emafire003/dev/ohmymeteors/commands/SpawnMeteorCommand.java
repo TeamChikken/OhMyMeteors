@@ -201,7 +201,7 @@ public class SpawnMeteorCommand implements OMMCommand {
 
                 )
                 .then(
-                        Commands.argument("size", IntegerArgumentType.integer(0, 50))
+                        Commands.argument("size", IntegerArgumentType.integer(0, MeteorProjectileEntity.MAX_SIZE))
                                 .then(
                                         Commands.argument("speed", FloatArgumentType.floatArg(0, 10))
                                                 .executes(this::spawnSpeed)
