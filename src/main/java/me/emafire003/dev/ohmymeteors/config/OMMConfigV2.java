@@ -217,7 +217,7 @@ public class OMMConfigV2 extends Config {
     public static class MeteorBehaviourSection extends ConfigSection{
 
         @Comment("A factor to ADD to the explosion power (by default, the power is equal to the meteor size), thus increasing the damage and radius of the explosion. Also supports negative numbers")
-        public int explosion_power_modifier = 0;
+        public int explosion_power_modifier = 5;
         //configs.addKeyValuePair(new Pair<>("explosion_power_modifier", 0), );
 //TODO new setting  changelog
         @Comment("A factor to MULTIPLY the explosion power (by default, the power is equal to the meteor size), thus increasing the damage and radius of the explosion.")
