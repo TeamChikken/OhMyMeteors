@@ -60,6 +60,7 @@ import static me.emafire003.dev.ohmymeteors.OhMyMeteors.METEOR_STRUCTURES;
  * such as creating an explosion and spawning the structure of blocks of the meteor thing*/
 public class MeteorProjectileEntity extends AbstractHurtingProjectile {
 
+    public static final int MAX_SIZE = 100;
     private static final EntityDataAccessor<Integer> SIZE = SynchedEntityData.defineId(MeteorProjectileEntity.class, EntityDataSerializers.INT);
     private static final TicketType<Vec3i> METEOR_CHUCK_TICKET = TicketType.create("meteor", Vec3i::compareTo, 5*20);
 
@@ -87,7 +88,7 @@ public class MeteorProjectileEntity extends AbstractHurtingProjectile {
 
     @VisibleForTesting
     public void setSize(int size) {
-        int i = Mth.clamp(size, 1, 50);
+        int i = Mth.clamp(size, 1, MAX_SIZE);
         this.entityData.set(SIZE, i);
         this.reapplyPosition();
         this.refreshDimensions();
@@ -309,13 +310,14 @@ public class MeteorProjectileEntity extends AbstractHurtingProjectile {
         this.level().addParticle(ParticleTypes.EXPLOSION, CONFIG.visualsSection.use_forced_particles, d, e + 0.5, f, 0.0, 0.0, 0.0);
 
         if(this.level() instanceof ServerLevel world && !this.getDeltaMovement().equals(Vec3.ZERO)){
+            int sizeParticles = Math.min(this.getSize(), 50);
             world.players().forEach(p -> {
-                world.sendParticles(p, ParticleTypes.FLAME, CONFIG.visualsSection.use_forced_particles, d,e,f, 15+this.getSize()*5, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.1);
-                world.sendParticles(p, ParticleTypes.SMOKE, CONFIG.visualsSection.use_forced_particles, d,e,f, 15+this.getSize()*5, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.1);
-                world.sendParticles(p, new MeteorSmokeScaledOptions(3f), CONFIG.visualsSection.use_forced_particles, d,e,f, 10+this.getSize()*2, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.12);
+                world.sendParticles(p, ParticleTypes.FLAME, CONFIG.visualsSection.use_forced_particles, d,e,f, 15+sizeParticles*5, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.1);
+                world.sendParticles(p, ParticleTypes.SMOKE, CONFIG.visualsSection.use_forced_particles, d,e,f, 15+sizeParticles*5, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.1);
+                world.sendParticles(p, new MeteorSmokeScaledOptions(3f), CONFIG.visualsSection.use_forced_particles, d,e,f, 10+sizeParticles*2, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.12);
                 world.sendParticles(p, new MeteorSmokeScaledOptions((float) getSize()*2/3), CONFIG.visualsSection.use_forced_particles, d,e,f, 1, 0,0,0, 0.12);
                 if(this.level().getRandom().nextInt(10) == 5){
-                    world.sendParticles(p, ParticleTypes.LAVA, CONFIG.visualsSection.use_forced_particles, d,e,f, 10+this.getSize()*2, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.12);
+                    world.sendParticles(p, ParticleTypes.LAVA, CONFIG.visualsSection.use_forced_particles, d,e,f, 10+sizeParticles*2, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.12);
                 }
                 if(!prevPos.equals(Vec3.ZERO)){
                     world.sendParticles(p, ParticleTypes.CAMPFIRE_COSY_SMOKE, CONFIG.visualsSection.use_forced_particles, prevPos.x(), prevPos.y(), prevPos.z(), 1+this.getSize(), 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.02+this.getSize()/100, 0.1);
@@ -328,14 +330,15 @@ public class MeteorProjectileEntity extends AbstractHurtingProjectile {
         this.level().addParticle(new FlashScaleParticleOptions(this.getSize()), CONFIG.visualsSection.use_forced_particles, d, e + 0.5, f, 0.0, 0.0, 0.0);
         this.level().addParticle(ParticleTypes.EXPLOSION, CONFIG.visualsSection.use_forced_particles, d, e + 0.5, f, 0.0, 0.0, 0.0);
 
+        int sizeParticles = Math.min(this.getSize(), 50);
         if(this.level() instanceof ServerLevel world && !this.getDeltaMovement().equals(Vec3.ZERO)){
             world.players().forEach(p -> {
-                world.sendParticles(p, ParticleTypes.FLAME, CONFIG.visualsSection.use_forced_particles, d,e,f, 5+this.getSize()*2, 0.02+ (double) this.getSize() /100, 0.02+ (double) this.getSize() /100, 0.02+ (double) this.getSize() /100, 0.1);
-                world.sendParticles(p, ParticleTypes.SMOKE, CONFIG.visualsSection.use_forced_particles, d,e,f, 5+this.getSize()*2, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.1);
-                world.sendParticles(p, new MeteorSmokeScaledOptions(3f), CONFIG.visualsSection.use_forced_particles, d,e,f, (int) (2+this.getSize()*1.5), 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.12);
+                world.sendParticles(p, ParticleTypes.FLAME, CONFIG.visualsSection.use_forced_particles, d,e,f, 5+sizeParticles*2, 0.02+ (double) this.getSize() /100, 0.02+ (double) this.getSize() /100, 0.02+ (double) this.getSize() /100, 0.1);
+                world.sendParticles(p, ParticleTypes.SMOKE, CONFIG.visualsSection.use_forced_particles, d,e,f, 5+sizeParticles*2, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.1);
+                world.sendParticles(p, new MeteorSmokeScaledOptions(3f), CONFIG.visualsSection.use_forced_particles, d,e,f, (int) (2+sizeParticles*1.5), 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.02+(double) this.getSize()/100, 0.12);
                 world.sendParticles(p, new MeteorSmokeScaledOptions((float) getSize()*2/3), CONFIG.visualsSection.use_forced_particles, d,e,f, 1, 0,0,0, 0.12);
                 if(this.level().getRandom().nextInt(10) == 5){
-                    world.sendParticles(p, ParticleTypes.LAVA, CONFIG.visualsSection.use_forced_particles, d,e,f, (int) (2+this.getSize()*1.5), 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.12);
+                    world.sendParticles(p, ParticleTypes.LAVA, CONFIG.visualsSection.use_forced_particles, d,e,f, (int) (2+sizeParticles*1.5), 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.2+(double) this.getSize()/100, 0.12);
                 }
             });
         }
@@ -446,13 +449,22 @@ public class MeteorProjectileEntity extends AbstractHurtingProjectile {
             StructurePlacerAPI placer = getPlacer();
             //it means the meteor was too small for the structure, placing a single block instead
             if(placer == null){
+                BlockPos nonair_pos = BlockPos.containing(this.position());
+                BlockState state = this.level().getBlockState(nonair_pos);
+                int dist_to_floor = 0;
+                while(state.isAir() || state.is(Blocks.FIRE)){
+                    nonair_pos = nonair_pos.below();
+                    state = this.level().getBlockState(nonair_pos);
+                    dist_to_floor++;
+                }
+
                 int r = this.level().getRandom().nextIntBetweenInclusive(1,3);
                 if(r == 1){
-                    this.level().setBlockAndUpdate(BlockPos.containing(this.position()), OMMBlocks.METEORIC_ROCK.get().defaultBlockState());
+                    this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0, -dist_to_floor+1, 0)), OMMBlocks.METEORIC_ROCK.get().defaultBlockState());
                 }else if(r == 2){
-                    this.level().setBlockAndUpdate(BlockPos.containing(this.position()), Blocks.SMOOTH_BASALT.defaultBlockState());
+                    this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0, -dist_to_floor+1, 0)), Blocks.SMOOTH_BASALT.defaultBlockState());
                 }else{
-                    this.level().setBlockAndUpdate(BlockPos.containing(this.position()), Blocks.BLACKSTONE.defaultBlockState());
+                    this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0, -dist_to_floor+1, 0)), Blocks.BLACKSTONE.defaultBlockState());
                 }
                 return;
             }
@@ -468,14 +480,23 @@ public class MeteorProjectileEntity extends AbstractHurtingProjectile {
             StructurePlacerAPI placer = getPlacer();
             //it means the meteor was too small for the structure, a single block has been placed instead
             if(placer == null){
-                if(level().getBlockState(this.blockPosition()).isAir()){
+                BlockPos nonair_pos = BlockPos.containing(this.position());
+                BlockState state = this.level().getBlockState(nonair_pos);
+                int dist_to_floor = 0;
+                while(state.isAir() || state.is(Blocks.FIRE)){
+                    nonair_pos = nonair_pos.below();
+                    state = this.level().getBlockState(nonair_pos);
+                    dist_to_floor++;
+                }
+
+                if(level().getBlockState(BlockPos.containing(this.position().add(0,-dist_to_floor+1,0))).isAir()){
                     int r = this.level().getRandom().nextIntBetweenInclusive(1,3);
                     if(r == 1){
-                        this.level().setBlockAndUpdate(BlockPos.containing(this.position()), OMMBlocks.METEORIC_ROCK.get().defaultBlockState());
+                        this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0,-dist_to_floor+1,0)), OMMBlocks.METEORIC_ROCK.get().defaultBlockState());
                     }else if(r == 2){
-                        this.level().setBlockAndUpdate(BlockPos.containing(this.position()), Blocks.SMOOTH_BASALT.defaultBlockState());
+                        this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0,-dist_to_floor+1,0)), Blocks.SMOOTH_BASALT.defaultBlockState());
                     }else{
-                        this.level().setBlockAndUpdate(BlockPos.containing(this.position()), Blocks.BLACKSTONE.defaultBlockState());
+                        this.level().setBlockAndUpdate(BlockPos.containing(this.position().add(0,-dist_to_floor+1,0)), Blocks.BLACKSTONE.defaultBlockState());
                     }
                 }
                 return;
