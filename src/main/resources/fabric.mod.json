@@ -22,9 +22,7 @@
 		"client": [
 			"me.emafire003.dev.ohmymeteors.OhMyMeteorsClient"
 		],
-		"modmenu": [
-			"me.emafire003.dev.ohmymeteors.compat.modmenu.ModMenuIntegration"
-		],
+
 		"fabric-datagen": [
 			"me.emafire003.dev.ohmymeteors.datagen.OMMDataGen"
 		]
